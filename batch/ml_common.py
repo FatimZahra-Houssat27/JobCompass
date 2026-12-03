@@ -1,4 +1,4 @@
-"""JobCompass - couche ML : configuration et fonctions communes.
+﻿"""JobCompass - couche ML : configuration et fonctions communes.
 
 A ADAPTER : les noms de colonnes ci-dessous sont des hypotheses. Verifiez-les avec
     df = spark.read.parquet(RAW_INTERACTIONS); df.printSchema()
@@ -17,7 +17,7 @@ COL_CANDIDATE = "candidate_id"
 COL_JOB = "job_id"
 COL_EVENT = "event_type"      # valeurs : view / save / apply
 COL_TS = "event_time"         # timestamp ; si epoch en ms : adapter load_interactions
-OFFER_TEXT_COLS = ["title", "description", "skills", "category"]  # celles qui existent sont utilisees
+OFFER_TEXT_COLS = ["position", "primary_keyword", "description"]  # celles qui existent sont utilisees
 
 WEIGHTS = {"view": 1.0, "save": 3.0, "apply": 5.0}   # force du signal implicite
 STRONG = ["save", "apply"]                           # evenements = "verite terrain"

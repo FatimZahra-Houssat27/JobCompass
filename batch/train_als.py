@@ -1,4 +1,4 @@
-"""Baseline popularite + ALS (feedback implicite) : entrainement, evaluation, export.
+﻿"""Baseline popularite + ALS (feedback implicite) : entrainement, evaluation, export.
 
 Lancement :
   docker exec spark-master /opt/spark/bin/spark-submit /opt/jobs/batch/train_als.py
@@ -53,7 +53,7 @@ def als_scores(model, users_df, um, im, n=100):
 ui, ii, train_idx, (um, im) = index(to_ratings(train))
 train_idx = train_idx.cache()
 
-grid = [(10, 0.05), (20, 0.05), (20, 0.2), (40, 0.1)]
+grid = [(40, 0.1)]
 results = []
 for rank, reg in grid:
     m = fit_als(train_idx, rank, reg)
@@ -73,7 +73,7 @@ final.write().overwrite().save(f"{MODELS}/als")
 ui.write().overwrite().save(f"{MODELS}/als_user_indexer")
 ii.write().overwrite().save(f"{MODELS}/als_item_indexer")
 
-raw = (final.recommendForAllUsers(100)
+raw = (final.recommendForAllUsers(30)
             .select("u", F.explode("recommendations").alias("r"))
             .select("u", F.col("r.i").alias("i"), F.col("r.rating").alias("score"))
             .join(um, "u").join(im, "i").select("candidate_id", "job_id", "score"))
