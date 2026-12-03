@@ -69,7 +69,7 @@ def cosine_scores(prof):
 
 
 # ---- 4. Evaluation (meme split et memes metriques que l'ALS) ----
-inter = load_interactions(spark)
+inter = load_interactions(spark).join(offers.select("job_id"), "job_id", "left_semi")
 train, test = temporal_split(inter)
 truth = build_truth(train, test).cache()
 users = truth.select("candidate_id").distinct()

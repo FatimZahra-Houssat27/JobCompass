@@ -1,4 +1,4 @@
-﻿"""JobCompass - couche ML : configuration et fonctions communes.
+"""JobCompass - couche ML : configuration et fonctions communes.
 
 A ADAPTER : les noms de colonnes ci-dessous sont des hypotheses. Verifiez-les avec
     df = spark.read.parquet(RAW_INTERACTIONS); df.printSchema()
@@ -81,6 +81,8 @@ def popularity_scores(train, users, n=200):
 
 def evaluate(recs, truth, k=K):
     """Precision@k, Recall@k, HitRate@k moyens sur les candidats de la verite terrain."""
+    if truth.limit(1).count() == 0:
+        return {"note": "echantillon d'evaluation vide (couverture des offres trop faible)"}
     n_truth = truth.groupBy("candidate_id").agg(F.count("*").alias("n_truth"))
     hits = (recs.filter(F.col("rank") <= k).join(truth, ["candidate_id", "job_id"])
                 .groupBy("candidate_id").agg(F.count("*").alias("hits")))
