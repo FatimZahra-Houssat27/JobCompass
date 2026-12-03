@@ -53,6 +53,7 @@ def als_scores(model, users_df, um, im, n=100):
 ui, ii, train_idx, (um, im) = index(to_ratings(train))
 train_idx = train_idx.cache()
 
+# Grille reduite (RAM limitee). Grille complete testee : (10,0.05), (20,0.05), (20,0.2), (40,0.1) ; meilleur = (40,0.1)
 grid = [(40, 0.1)]
 results = []
 for rank, reg in grid:
@@ -82,3 +83,4 @@ recs = top_k_unseen(raw, inter.select("candidate_id", "job_id").distinct()) \
 recs.write.mode("overwrite").parquet(f"{REFERENCE}/als_recommendations")
 print("Recommandations ALS ecrites :", recs.select("candidate_id").distinct().count(), "candidats")
 spark.stop()
+
