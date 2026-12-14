@@ -1,0 +1,4 @@
+﻿Found 3 items
+drwxr-xr-x   - spark supergroup          0 2026-12-03 16:32 /jobcompass/reference/ml_metrics
+drwxr-xr-x   - spark supergroup          0 2026-12-03 16:33 /jobcompass/reference/offer_similarity
+drwxr-xr-x   - spark supergroup          0 2026-12-03 16:31 /jobcompass/reference/offer_terms
