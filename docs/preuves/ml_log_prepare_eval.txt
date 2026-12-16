@@ -1,0 +1,6 @@
+[global] train / validation / test : 139988 / 19994 / 40018 | fin train 2022-08-14 01:46:32 | fin validation 2022-12-11 04:39:41
+[global] truth_val : 885 paires, 807 candidats
+[global] truth_test : 562 paires, 499 candidats
+[catalog] train / validation / test : 5504 / 892 / 193604 | fin train 2020-03-26 18:03:48 | fin validation 2020-04-09 15:28:13
+[catalog] truth_val : 49 paires, 47 candidats
+[catalog] truth_test : 145 paires, 139 candidats

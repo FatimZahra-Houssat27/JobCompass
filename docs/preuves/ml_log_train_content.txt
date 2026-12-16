@@ -1,0 +1,10 @@
+5000 offres au catalogue, dont 5000 publiees pendant l'apprentissage
+[test] Contenu TF-IDF : {'precision@10': 0.005, 'recall@10': 0.0468, 'hit_rate@10': 0.0504}
+{
+  "content_tfidf": {
+    "precision@10": 0.005,
+    "recall@10": 0.0468,
+    "hit_rate@10": 0.0504
+  }
+}
+Similarites d'offres ecrites.

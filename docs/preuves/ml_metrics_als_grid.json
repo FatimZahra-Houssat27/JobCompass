@@ -1,0 +1,39 @@
+{
+  "validation": [
+    {
+      "rank": 10,
+      "regParam": 0.05,
+      "precision@10": 0.012,
+      "recall@10": 0.1171,
+      "hit_rate@10": 0.1202
+    },
+    {
+      "rank": 20,
+      "regParam": 0.05,
+      "precision@10": 0.0113,
+      "recall@10": 0.1109,
+      "hit_rate@10": 0.1128
+    },
+    {
+      "rank": 20,
+      "regParam": 0.2,
+      "precision@10": 0.011,
+      "recall@10": 0.1072,
+      "hit_rate@10": 0.1103
+    },
+    {
+      "rank": 40,
+      "regParam": 0.1,
+      "precision@10": 0.0102,
+      "recall@10": 0.094,
+      "hit_rate@10": 0.1004
+    }
+  ],
+  "retenu": {
+    "rank": 10,
+    "regParam": 0.05,
+    "precision@10": 0.012,
+    "recall@10": 0.1171,
+    "hit_rate@10": 0.1202
+  }
+}
