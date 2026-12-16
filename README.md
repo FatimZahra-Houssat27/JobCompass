@@ -589,13 +589,121 @@ Les principaux résultats obtenus sont :
 
 **Conclusion :** le Livrable 2 a permis de réaliser une analyse batch des données historiques de JobCompass, de produire des indicateurs utiles à la compréhension de l'activité de la plateforme et de stocker les résultats dans le système distribué HDFS.
 
-## Livrable 3 — Recommandation (Spark MLlib)
-Trois approches sont comparées : popularité récente, ALS implicite (filtrage collaboratif) et
-contenu TF-IDF, avec un découpage chronologique 70/10/20, un tuning sur la validation et un
-démarrage à froid pour les nouveaux candidats et les nouvelles offres.
-Meilleur modèle : la popularité récente (Recall@10 = 0,27 sur le catalogue), devant le TF-IDF
-(0,047) et l'ALS (0,029).
 
-Scripts (`batch/`) : `ml_common.py`, `prepare_eval.py`, `train_als.py`, `train_content.py`,
-`export_als_recs.py`, `cold_start.py`.
-Documentation complète : [docs/ml.md](docs/ml.md) — preuves : `docs/preuves/ml_*`.
+## Livrable 3 — Recommandation d'offres (Spark MLlib)
+
+### Objectif
+Recommander à chaque candidat les **10 offres** avec lesquelles il a le plus de chances d'interagir
+fortement (sauvegarde ou candidature), à partir de l'historique archivé dans HDFS (livrable 1).
+
+### Données et signal
+| Élément | Choix |
+|---|---|
+| Interactions | `/jobcompass/raw/candidate_interactions` : `view`, `save`, `apply` |
+| Poids | colonne `weight` du générateur : view = 1, save = 2, apply = 3 |
+| Période | historique seulement (`event_time < 2024`) ; les événements « live » de 2026 sont exclus |
+| Note implicite | `log(1 + somme des poids)` par paire (candidat, offre) |
+| Texte des offres | 5 000 offres archivées via Kafka (`position`, `primary_keyword`, `description`) |
+| Vérité terrain | save/apply de la période future, jamais vus avant |
+
+### Protocole d'évaluation
+- **Découpage chronologique** 70 % train / 10 % validation / 20 % test : on prédit le futur à partir du passé.
+- **Tuning sur la validation**, puis **test utilisé une seule fois** (modèles réentraînés sur train + validation).
+- **Métriques** : Precision@10, Recall@10, HitRate@10.
+- **Deux évaluations** :
+  - **globale** (toutes les offres, 499 candidats au test) : tuning, popularité vs ALS ;
+  - **catalogue** (5 000 offres avec texte, 139 candidats) : les 3 modèles sur exactement les mêmes paires.
+
+### Les trois techniques comparées
+| Technique | Principe |
+|---|---|
+| Popularité récente (référence) | offres les plus actives sur les 60 derniers jours |
+| ALS implicite | filtrage collaboratif par factorisation matricielle (`implicitPrefs=True`) |
+| Contenu TF-IDF | profil du candidat construit à partir du texte des offres consultées, similarité cosinus |
+
+### Tuning de l'ALS (validation)
+| rank | regParam | Recall@10 |
+|---|---|---|
+| **10** | **0,05** | **0,1171** |
+| 20 | 0,05 | 0,1109 |
+| 20 | 0,2 | 0,1072 |
+| 40 | 0,1 | 0,0940 |
+
+Configuration retenue : **rank = 10, regParam = 0,05**.
+
+![Tuning et tests de l'ALS](docs/preuves/12_ml_tuning_als.png)
+
+### Résultats sur le test
+**Évaluation catalogue** (mêmes paires pour les 3 modèles)
+
+| Modèle | Precision@10 | Recall@10 | HitRate@10 |
+|---|---|---|---|
+| **Popularité récente** | **0,0281** | **0,2734** | **0,2806** |
+| Contenu TF-IDF | 0,0050 | 0,0468 | 0,0504 |
+| ALS | 0,0029 | 0,0288 | 0,0288 |
+
+**Évaluation globale**
+
+| Modèle | Precision@10 | Recall@10 | HitRate@10 |
+|---|---|---|---|
+| **Popularité récente** | **0,0024** | **0,0240** | **0,0240** |
+| ALS | 0,0012 | 0,0120 | 0,0120 |
+
+![Résultat du modèle de contenu TF-IDF](docs/preuves/13_ml_tfidf.png)
+
+### Interprétation
+- **La popularité récente gagne** : une offre ne reçoit des interactions que pendant environ 45 jours.
+  L'ALS apprend surtout sur des offres déjà expirées, alors que la popularité récente suit les offres actives.
+- **Le TF-IDF bat l'ALS** sur le catalogue : il exploite le texte des offres quand les interactions sont rares.
+- **Un rank plus grand n'aide pas** : le signal est trop peu abondant pour beaucoup de facteurs.
+
+### Recommandations exportées
+Le modèle ALS final (réentraîné sur tout l'historique) produit le top 10 de **19 815 candidats**,
+écrit par lots dans `/jobcompass/reference/als_recommendations`.
+
+![Export des recommandations ALS](docs/preuves/14_ml_export_als.png)
+
+### Démarrage à froid
+- **Nouveau candidat** : le texte de son CV passe dans le pipeline TF-IDF sauvegardé ;
+  score = 0,8 × similarité de contenu + 0,2 × popularité récente.
+
+![Cold start : nouveau candidat](docs/preuves/15a_ml_cold_start_candidat.png)
+
+- **Nouvelle offre** (aucune interaction) : on cherche ses offres les plus similaires, puis les candidats
+  qui ont interagi avec elles.
+
+![Cold start : nouvelle offre](docs/preuves/15b_ml_cold_start_offre.png)
+
+### Modèles et résultats dans HDFS
+| Chemin | Contenu |
+|---|---|
+| `/jobcompass/models/als`, `als_user_indexer`, `als_item_indexer` | modèle ALS et indexeurs |
+| `/jobcompass/models/tfidf_pipeline` | pipeline TF-IDF |
+| `/jobcompass/reference/ml_eval` | découpages et vérités terrain |
+| `/jobcompass/reference/ml_metrics` | métriques JSON (`als_grid`, `als`, `content`) |
+| `/jobcompass/reference/als_recommendations` | top 10 ALS par candidat |
+| `/jobcompass/reference/offer_terms`, `offer_similarity` | vecteurs TF-IDF et offres similaires |
+| `/jobcompass/reference/cold_start` | exemples de démarrage à froid |
+
+### Lancement
+Prérequis : installer `numpy` sur le master et les 2 workers (à refaire si les conteneurs sont recréés).
+```bash
+docker exec -u root spark-master pip install numpy
+docker exec -u root spark-worker-1 pip install numpy
+docker exec -u root spark-worker-2 pip install numpy
+```
+
+Puis lancer les scripts dans cet ordre, un à la fois :
+```bash
+docker exec spark-master /opt/spark/bin/spark-submit /opt/jobs/batch/prepare_eval.py     # decoupages
+docker exec spark-master /opt/spark/bin/spark-submit /opt/jobs/batch/train_als.py        # popularite + ALS
+docker exec spark-master /opt/spark/bin/spark-submit /opt/jobs/batch/train_content.py    # TF-IDF
+docker exec spark-master /opt/spark/bin/spark-submit /opt/jobs/batch/export_als_recs.py  # top 10 par candidat
+docker exec spark-master /opt/spark/bin/spark-submit /opt/jobs/batch/cold_start.py "texte du CV"
+```
+
+### Limites
+- Le texte n'est disponible que pour 5 000 offres anciennes (2020) : l'évaluation catalogue est petite.
+- Les interactions sont simulées : les résultats décrivent le simulateur, pas de vrais candidats.
+
+Documentation détaillée : [docs/ml.md](docs/ml.md) — preuves : `docs/preuves/ml_*`.
