@@ -1,0 +1,49 @@
+
+=== Nouveau candidat ===
+Profil : Python data engineer Spark Kafka SQL
++--------------------------------------------+--------------+-------+---+-----+
+|                                    position|       company|content|pop|score|
++--------------------------------------------+--------------+-------+---+-----+
+|                            Python Developer|        Newxel|  0.357|0.0|0.285|
+|                           Big Data Engineer|          EPAM|  0.339|0.0|0.271|
+|                               Data Engineer| Blackbird Lab|   0.31|0.0|0.248|
+|                        Senior Data Engineer|  SD Solutions|  0.306|0.0|0.245|
+|Middle Python Developer (Financial solution)|Sigma Software|  0.279|0.0|0.223|
+|                     Senior Python Developer|         IKrok|  0.278|0.0|0.222|
+|             Python Developer/ Data Engineer|    Anadea Inc|  0.263|0.0|0.211|
+|                              Java Team Lead|        KaaIoT|  0.262|0.0|0.209|
+|                      Data Engineer (Newage)|       RQ Team|  0.261|0.0|0.209|
+|   Python Engineer for AI Analytics Platform|        Newxel|  0.247|0.0|0.197|
++--------------------------------------------+--------------+-------+---+-----+
+
+
+=== Nouvelle offre ===
+Offre : Senior Sales Manager - Fluvius (publiee le 2020-03-31 21:00:00)
+Offres similaires :
++--------------------------------------------+-------------------------------+-----+
+|                                    position|                        company|  sim|
++--------------------------------------------+-------------------------------+-----+
+|                               Head of Sales|                            GTM|0.378|
+|                Business Development Manager|                 ITOMYCH STUDIO|0.342|
+|                            IT Sales manager|           Crysberry Recruiting|0.309|
+|  Sales Manager (Branding / Visual Identity)|                        artk.ai|0.296|
+|Business Development Manager (Sales manager)|                  Mindy Support|0.294|
+|                IT Sales Manager (Team Lead)|                       LitsLink|0.279|
+|              Junior/Middle IT Sales Manager|           Crysberry Recruiting|0.277|
+|       Business Development Lead/ Sales Lead|Integrio Systems/Gecko Dynamics|0.275|
+|                    Pre-sale (sales) manager|                       Fintegro|0.273|
+|Sales Manager / Business Development Manager|                    ampelfy.com|0.266|
++--------------------------------------------+-------------------------------+-----+
+
+Candidats a qui proposer cette offre :
++------------------------------------+-------------------+
+|candidate_id                        |score              |
++------------------------------------+-------------------+
+|26184379-f20c-5f6d-aae4-1108312e4642|0.9283680239023331 |
+|837e698b-e426-533d-9563-1634ed589f32|0.8202628269879461 |
+|cd4abc7b-a9b9-5fa8-a6b7-46c4df90828e|0.3415105318158691 |
+|1d985ded-5638-5590-8915-7efb24679f36|0.2963081390490617 |
+|f1f97ec9-3ed9-5e7b-aa53-2b37e3fe4fff|0.2963081390490617 |
+|084350e2-091c-5810-8448-69c444f9ffce|0.26625438857736716|
++------------------------------------+-------------------+
+

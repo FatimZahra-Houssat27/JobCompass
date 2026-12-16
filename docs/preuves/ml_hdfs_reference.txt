@@ -1,0 +1,9 @@
+Found 8 items
+drwxr-xr-x   - spark supergroup          0 2026-12-16 21:00 /jobcompass/reference/als_recommendations
+drwxr-xr-x   - root  supergroup          0 2026-11-26 18:35 /jobcompass/reference/candidates
+drwxr-xr-x   - spark supergroup          0 2026-12-16 21:07 /jobcompass/reference/cold_start
+drwxr-xr-x   - root  supergroup          0 2026-11-26 18:35 /jobcompass/reference/jobs
+drwxr-xr-x   - spark supergroup          0 2026-12-15 00:50 /jobcompass/reference/ml_eval
+drwxr-xr-x   - spark supergroup          0 2026-12-16 20:46 /jobcompass/reference/ml_metrics
+drwxr-xr-x   - spark supergroup          0 2026-12-16 20:47 /jobcompass/reference/offer_similarity
+drwxr-xr-x   - spark supergroup          0 2026-12-16 20:45 /jobcompass/reference/offer_terms

@@ -1,0 +1,7 @@
+{
+  "content_tfidf": {
+    "precision@10": 0.005,
+    "recall@10": 0.0468,
+    "hit_rate@10": 0.0504
+  }
+}

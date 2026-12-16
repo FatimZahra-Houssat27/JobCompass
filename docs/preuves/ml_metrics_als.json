@@ -1,0 +1,34 @@
+{
+  "global": {
+    "popularity_recent": {
+      "precision@10": 0.0024,
+      "recall@10": 0.024,
+      "hit_rate@10": 0.024
+    },
+    "als": {
+      "params": {
+        "rank": 10,
+        "regParam": 0.05
+      },
+      "precision@10": 0.0012,
+      "recall@10": 0.012,
+      "hit_rate@10": 0.012
+    }
+  },
+  "catalog": {
+    "popularity_recent": {
+      "precision@10": 0.0281,
+      "recall@10": 0.2734,
+      "hit_rate@10": 0.2806
+    },
+    "als": {
+      "params": {
+        "rank": 10,
+        "regParam": 0.05
+      },
+      "precision@10": 0.0029,
+      "recall@10": 0.0288,
+      "hit_rate@10": 0.0288
+    }
+  }
+}
