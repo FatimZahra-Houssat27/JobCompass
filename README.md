@@ -588,3 +588,14 @@ Les principaux résultats obtenus sont :
 - Sauvegarde et vérification des résultats dans HDFS.
 
 **Conclusion :** le Livrable 2 a permis de réaliser une analyse batch des données historiques de JobCompass, de produire des indicateurs utiles à la compréhension de l'activité de la plateforme et de stocker les résultats dans le système distribué HDFS.
+
+## Livrable 3 — Recommandation (Spark MLlib)
+Trois approches sont comparées : popularité récente, ALS implicite (filtrage collaboratif) et
+contenu TF-IDF, avec un découpage chronologique 70/10/20, un tuning sur la validation et un
+démarrage à froid pour les nouveaux candidats et les nouvelles offres.
+Meilleur modèle : la popularité récente (Recall@10 = 0,27 sur le catalogue), devant le TF-IDF
+(0,047) et l'ALS (0,029).
+
+Scripts (`batch/`) : `ml_common.py`, `prepare_eval.py`, `train_als.py`, `train_content.py`,
+`export_als_recs.py`, `cold_start.py`.
+Documentation complète : [docs/ml.md](docs/ml.md) — preuves : `docs/preuves/ml_*`.

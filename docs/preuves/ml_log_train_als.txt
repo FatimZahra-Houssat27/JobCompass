@@ -1,0 +1,80 @@
+[validation] ALS rank=10 reg=0.05 : {'precision@10': 0.012, 'recall@10': 0.1171, 'hit_rate@10': 0.1202}
+[validation] ALS rank=20 reg=0.05 : {'precision@10': 0.0113, 'recall@10': 0.1109, 'hit_rate@10': 0.1128}
+[validation] ALS rank=20 reg=0.2 : {'precision@10': 0.011, 'recall@10': 0.1072, 'hit_rate@10': 0.1103}
+[validation] ALS rank=40 reg=0.1 : {'precision@10': 0.0102, 'recall@10': 0.094, 'hit_rate@10': 0.1004}
+{
+  "validation": [
+    {
+      "rank": 10,
+      "regParam": 0.05,
+      "precision@10": 0.012,
+      "recall@10": 0.1171,
+      "hit_rate@10": 0.1202
+    },
+    {
+      "rank": 20,
+      "regParam": 0.05,
+      "precision@10": 0.0113,
+      "recall@10": 0.1109,
+      "hit_rate@10": 0.1128
+    },
+    {
+      "rank": 20,
+      "regParam": 0.2,
+      "precision@10": 0.011,
+      "recall@10": 0.1072,
+      "hit_rate@10": 0.1103
+    },
+    {
+      "rank": 40,
+      "regParam": 0.1,
+      "precision@10": 0.0102,
+      "recall@10": 0.094,
+      "hit_rate@10": 0.1004
+    }
+  ],
+  "retenu": {
+    "rank": 10,
+    "regParam": 0.05,
+    "precision@10": 0.012,
+    "recall@10": 0.1171,
+    "hit_rate@10": 0.1202
+  }
+}
+[test global] {'popularity_recent': {'precision@10': 0.0024, 'recall@10': 0.024, 'hit_rate@10': 0.024}, 'als': {'params': {'rank': 10, 'regParam': 0.05}, 'precision@10': 0.0012, 'recall@10': 0.012, 'hit_rate@10': 0.012}}
+[test catalog] {'popularity_recent': {'precision@10': 0.0281, 'recall@10': 0.2734, 'hit_rate@10': 0.2806}, 'als': {'params': {'rank': 10, 'regParam': 0.05}, 'precision@10': 0.0029, 'recall@10': 0.0288, 'hit_rate@10': 0.0288}}
+{
+  "global": {
+    "popularity_recent": {
+      "precision@10": 0.0024,
+      "recall@10": 0.024,
+      "hit_rate@10": 0.024
+    },
+    "als": {
+      "params": {
+        "rank": 10,
+        "regParam": 0.05
+      },
+      "precision@10": 0.0012,
+      "recall@10": 0.012,
+      "hit_rate@10": 0.012
+    }
+  },
+  "catalog": {
+    "popularity_recent": {
+      "precision@10": 0.0281,
+      "recall@10": 0.2734,
+      "hit_rate@10": 0.2806
+    },
+    "als": {
+      "params": {
+        "rank": 10,
+        "regParam": 0.05
+      },
+      "precision@10": 0.0029,
+      "recall@10": 0.0288,
+      "hit_rate@10": 0.0288
+    }
+  }
+}
+Modele ALS sauvegarde. Recommandations : lancer export_als_recs.py
