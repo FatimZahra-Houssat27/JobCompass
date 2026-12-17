@@ -707,3 +707,7 @@ docker exec spark-master /opt/spark/bin/spark-submit /opt/jobs/batch/cold_start.
 - Les interactions sont simulées : les résultats décrivent le simulateur, pas de vrais candidats.
 
 Documentation détaillée : [docs/ml.md](docs/ml.md) — preuves : `docs/preuves/ml_*`.
+
+## Restitution : PostgreSQL et tableau de bord
+
+Les resultats batch et temps reel sont stockes dans PostgreSQL et affiches dans un tableau de bord Streamlit (http://localhost:8501). Documentation detaillee : [docs/restitution.md](docs/restitution.md).
