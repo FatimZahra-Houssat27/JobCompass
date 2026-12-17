@@ -146,10 +146,30 @@ services:
       init-topics: {condition: service_completed_successfully}
     networks: [bigdata]
 
+  # ---------------- Restitution : PostgreSQL ----------------
+  postgres:
+    image: postgres:16-alpine
+    container_name: postgres
+    hostname: postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-jobcompass}
+      POSTGRES_USER: ${POSTGRES_USER:-jobcompass}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-jobcompass}
+    ports: ["5432:5432"]
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-jobcompass}"]
+      interval: 10s
+      retries: 5
+    networks: [bigdata]
+
 volumes:          # un volume persistant distinct par nœud HDFS
   nn-data:
   dn1-data:
   dn2-data:
+  pg-data:
 
 networks:
   bigdata:
