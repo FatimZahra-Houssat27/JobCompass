@@ -210,6 +210,7 @@ Les indicateurs étudiés sont :
 - L'évolution mensuelle de l'activité.
 - La répartition des interactions par type.
 - Le classement des dix offres ayant reçu le plus d'interactions.
+- Les performances par poste (taux de sauvegarde et taux de candidature).
 
 ## 2. Environnement technique
 
@@ -249,14 +250,17 @@ Les scripts développés pour ce livrable se trouvent dans le dossier `batch/` :
 
 ```text
 batch/
-├── analysis.py
-├── interaction_types.py
-└── top_jobs.py
+├── analysis.py               # Indicateur 1 : activité mensuelle
+├── interaction_types.py      # Indicateur 2 : répartition par type
+├── top_jobs.py               # Indicateur 3 : top 10 des offres
+├── job_position_analysis.py  # Indicateur 4 : performances par poste
+├── monthly_activity.py       # Graphique de l'activité mensuelle
+└── visualisations.py         # Graphiques des indicateurs
 ```
 
-Chaque script réalise un traitement spécifique sur les données historiques stockées dans HDFS.
+Chaque script d'indicateur réalise un traitement spécifique sur les données stockées dans HDFS et écrit son résultat dans `/jobcompass/indicators/`.
 
-Les traitements utilisent les données antérieures au 1er janvier 2024.
+Les indicateurs 1 à 3 utilisent uniquement les données antérieures au 1er janvier 2024. L'indicateur 4 porte sur l'ensemble des interactions archivées, y compris les événements du flux temps réel.
 
 ## 4. Indicateur 1 — Évolution mensuelle de l'activité
 
@@ -391,7 +395,8 @@ Il réalise les opérations suivantes :
 5. Calcul du nombre de consultations (`views`), de sauvegardes (`saves`) et de candidatures (`applications`).
 6. Tri des offres par nombre total d'interactions décroissant.
 7. Sélection des dix premières offres.
-8. Sauvegarde du résultat dans HDFS au format Parquet.
+8. Jointure avec les offres (`reference/jobs`) pour ajouter le poste (`Position`) et l'entreprise (`Company Name`), réunis dans une colonne `label`.
+9. Sauvegarde du résultat dans HDFS au format Parquet (`/jobcompass/indicators/top_jobs`).
 
 ### Exécution
 
@@ -438,13 +443,13 @@ batch/job_position_analysis.py
 
 Il réalise les opérations suivantes :
 
-1. Lecture des interactions historiques depuis HDFS.
-2. Lecture des offres d'emploi depuis HDFS.
-3. Jointure entre les interactions et les offres à partir de `job_id` et `id`.
+1. Lecture de l'ensemble des interactions archivées depuis HDFS (sans filtre de date).
+2. Lecture des offres d'emploi depuis HDFS (`reference/jobs/jobs.parquet`).
+3. Jointure interne entre les interactions et les offres à partir de `job_id` et `id` : seules les interactions portant sur une offre connue sont conservées.
 4. Regroupement des résultats selon le poste (`Position`).
 5. Calcul du nombre total d'interactions, de consultations, de sauvegardes et de candidatures.
-6. Calcul du taux de sauvegarde et du taux de candidature par rapport au nombre de consultations.
-7. Sauvegarde des résultats dans HDFS au format Parquet.
+6. Calcul du taux de sauvegarde (`save_rate`) et du taux de candidature (`application_rate`) par rapport au nombre de consultations, en pourcentage arrondi à deux décimales.
+7. Sauvegarde des résultats dans HDFS au format Parquet (`/jobcompass/indicators/job_position_performance`).
 
 ### Exécution
 
@@ -537,7 +542,7 @@ Les fichiers graphiques sont enregistrés au format PNG et peuvent être utilis�
 
 ## 9. Organisation des résultats dans HDFS
 
-Les résultats des trois traitements batch sont sauvegardés dans HDFS au format Parquet.
+Les résultats des quatre traitements batch sont sauvegardés dans HDFS au format Parquet.
 
 L'organisation des résultats est la suivante :
 
@@ -546,7 +551,8 @@ L'organisation des résultats est la suivante :
 └── indicators/
     ├── monthly_activity/
     ├── interaction_types/
-    └── top_jobs/
+    ├── top_jobs/
+    └── job_position_performance/
 ```
 
 Chaque dossier contient :
@@ -570,14 +576,18 @@ docker exec namenode hdfs dfs -ls /jobcompass/indicators/interaction_types
 docker exec namenode hdfs dfs -ls /jobcompass/indicators/top_jobs
 ```
 
-Les trois dossiers de résultats ont été créés avec succès dans HDFS.
+```bash
+docker exec namenode hdfs dfs -ls /jobcompass/indicators/job_position_performance
+```
+
+Les quatre dossiers de résultats ont été créés avec succès dans HDFS.
 
 
 ## 10. Bilan du Livrable 2
 
 Ce livrable a permis de mettre en place et d'exécuter une chaîne de traitement batch avec Apache Spark et HDFS.
 
-Les trois scripts PySpark ont été exécutés avec succès et les résultats ont été sauvegardés dans HDFS au format Parquet.
+Les quatre scripts PySpark ont été exécutés avec succès et les résultats ont été sauvegardés dans HDFS au format Parquet.
 
 Les principaux résultats obtenus sont :
 
@@ -585,6 +595,7 @@ Les principaux résultats obtenus sont :
 - Identification de novembre 2021 comme le mois le plus actif, avec 7 829 interactions.
 - Analyse de 200 000 interactions et calcul de leur répartition par type.
 - Identification des dix offres ayant reçu le plus d'interactions.
+- Analyse des performances par poste, avec les taux de sauvegarde et de candidature.
 - Sauvegarde et vérification des résultats dans HDFS.
 
 **Conclusion :** le Livrable 2 a permis de réaliser une analyse batch des données historiques de JobCompass, de produire des indicateurs utiles à la compréhension de l'activité de la plateforme et de stocker les résultats dans le système distribué HDFS.
@@ -711,3 +722,9 @@ Documentation détaillée : [docs/ml.md](docs/ml.md) — preuves : `docs/preuves
 ## Restitution : PostgreSQL et tableau de bord
 
 Les resultats batch et temps reel sont stockes dans PostgreSQL et affiches dans un tableau de bord Streamlit (http://localhost:8501). Documentation detaillee : [docs/restitution.md](docs/restitution.md).
+
+## Streaming — Recommandations en temps réel
+Un job Spark Structured Streaming (`streaming/recommend_stream.py`) charge le modèle ALS au démarrage, lit les
+nouvelles interactions dans Kafka et écrit un top 10 par candidat dans PostgreSQL toutes les 10 secondes
+(popularité récente pour les candidats inconnus, checkpoint HDFS pour la reprise sans doublon).
+Délai moyen observé : 11,5 s. Documentation complète : [docs/streaming.md](docs/streaming.md).
