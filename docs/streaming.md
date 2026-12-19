@@ -89,14 +89,14 @@ docker exec spark-master pkill -f recommend_stream.py
 Les 8 conteneurs du cluster démarrent, Kafka est `Healthy`, puis PostgreSQL est lancé avec son volume
 persistant `jobcompass_pg-data` ; la table `recommendations` est créée automatiquement.
 
-![Cluster démarré](preuves/streaming/20_streaming_cluster.png)
-![PostgreSQL et table recommendations](preuves/streaming/21_postgres_tables.png)
+![Cluster démarré](preuves/streaming/20_streaming_cluster.jpeg)
+![PostgreSQL et table recommendations](preuves/streaming/21_postgres_tables.jpeg)
 
 ### 4.2 Chargement du modèle
 
 Le job charge le modèle ALS (19 815 candidats, 78 114 offres) et la popularité récente, puis se met à l'écoute de Kafka.
 
-![Log du job](preuves/streaming/22_streaming_log.png)
+![Log du job](preuves/streaming/22_streaming_log.jpeg)
 
 ### 4.3 Écritures en base
 
@@ -104,11 +104,11 @@ Pendant que le producteur tourne, les recommandations arrivent dans PostgreSQL :
 **1 410 lignes pour 141 candidats** (10 offres par candidat), toutes produites par l'ALS, car les candidats
 du flux live existent déjà dans l'historique.
 
-![Écritures par modèle](preuves/streaming/23_streaming_ecritures.png)
+![Écritures par modèle](preuves/streaming/23_streaming_ecritures.jpeg)
 
 Exemple du top 10 d'un candidat : scores ALS décroissants de 0,962 à 0,776.
 
-![Top 10 d'un candidat](preuves/streaming/24_streaming_recommandations.png)
+![Top 10 d'un candidat](preuves/streaming/24_streaming_recommandations.jpeg)
 
 ### 4.4 Test 1 — Délai observé
 
@@ -125,7 +125,7 @@ Le délai comprend jusqu'à 10 s d'attente du déclencheur, plus le calcul. Il a
 les événements accumulés (démarrage ou reprise). On peut le réduire en baissant `RECO_TRIGGER` ou la taille
 des micro-batchs.
 
-![Délai](preuves/streaming/25_streaming_latence.png)
+![Délai](preuves/streaming/25_streaming_latence.jpeg)
 
 ### 4.5 Test 2 — Candidat inconnu (démarrage à froid)
 
@@ -138,7 +138,7 @@ echo '{"event_id":"test-cold-1","candidate_id":"nouveau-candidat-001","job_id":"
 Il reçoit bien **10 recommandations du modèle `popularity_recent`** : sans historique, l'ALS ne peut rien prédire,
 le système propose les offres les plus actives du moment.
 
-![Démarrage à froid](preuves/streaming/26_streaming_cold_start.png)
+![Démarrage à froid](preuves/streaming/26_streaming_cold_start.jpeg)
 
 ### 4.6 Test 3 — Reprise sans perte ni doublon
 
@@ -160,7 +160,7 @@ FROM recommendations;
 - **44 micro-batchs, numérotés de 1 à 44 sans trou** → aucun micro-batch perdu ; après la relance, la
   numérotation a continué grâce au checkpoint.
 
-![Reprise](preuves/streaming/27_streaming_reprise.png)
+![Reprise](preuves/streaming/27_streaming_reprise.jpeg)
 
 ## 5. Limites
 
