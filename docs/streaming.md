@@ -106,10 +106,6 @@ du flux live existent déjà dans l'historique.
 
 ![Écritures par modèle](preuves/streaming/23_streaming_ecritures.jpeg)
 
-Exemple du top 10 d'un candidat : scores ALS décroissants de 0,962 à 0,776.
-
-![Top 10 d'un candidat](preuves/streaming/24_streaming_recommandations.jpeg)
-
 ### 4.4 Test 1 — Délai observé
 
 Délai = heure de prédiction − heure d'arrivée dans Kafka (vue `stream_latency`).
@@ -125,7 +121,7 @@ Le délai comprend jusqu'à 10 s d'attente du déclencheur, plus le calcul. Il a
 les événements accumulés (démarrage ou reprise). On peut le réduire en baissant `RECO_TRIGGER` ou la taille
 des micro-batchs.
 
-![Délai](preuves/streaming/25_streaming_latence.jpeg)
+![Délai](preuves/streaming/24_streaming_latence.jpeg)
 
 ### 4.5 Test 2 — Candidat inconnu (démarrage à froid)
 
@@ -138,7 +134,7 @@ echo '{"event_id":"test-cold-1","candidate_id":"nouveau-candidat-001","job_id":"
 Il reçoit bien **10 recommandations du modèle `popularity_recent`** : sans historique, l'ALS ne peut rien prédire,
 le système propose les offres les plus actives du moment.
 
-![Démarrage à froid](preuves/streaming/26_streaming_cold_start.jpeg)
+![Démarrage à froid](preuves/streaming/25_streaming_cold_start.jpeg)
 
 ### 4.6 Test 3 — Reprise sans perte ni doublon
 
@@ -160,13 +156,10 @@ FROM recommendations;
 - **44 micro-batchs, numérotés de 1 à 44 sans trou** → aucun micro-batch perdu ; après la relance, la
   numérotation a continué grâce au checkpoint.
 
-![Reprise](preuves/streaming/27_streaming_reprise.jpeg)
+![Reprise](preuves/streaming/26_streaming_reprise.jpeg)
 
 ## 5. Limites
 
-- **Noms des offres vides** dans les requêtes avec jointure : la table `offers` n'était pas encore remplie
-  lors des tests. Elle l'est par `batch/export_to_postgres.py` (couche restitution) ; une fois l'export lancé,
-  la même requête affiche le poste et l'entreprise.
 - Le modèle ALS **n'est pas réentraîné en continu** : la voie chaude utilise le dernier modèle entraîné par la voie
   froide (`train_als.py`).
 - Délai de l'ordre de 10 à 20 s : il s'agit de **micro-batchs**, pas d'un traitement événement par événement.
