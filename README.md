@@ -721,7 +721,24 @@ Documentation détaillée : [docs/ml.md](docs/ml.md) — preuves : `docs/preuves
 
 ## Restitution : PostgreSQL et tableau de bord
 
-Les resultats batch et temps reel sont stockes dans PostgreSQL et affiches dans un tableau de bord Streamlit (http://localhost:8501). Documentation detaillee : [docs/restitution.md](docs/restitution.md).
+Les prédictions du streaming et les résultats batch sont stockés dans une base **PostgreSQL**
+(conteneur `postgres`, volume persistant `pg-data`) et affichés dans un **tableau de bord Streamlit**
+(conteneur `dashboard`, http://localhost:8501) qui s'actualise automatiquement.
+
+| Élément | Fichier | Rôle |
+|---|---|---|
+| Schéma de la base | `infra/postgres/init.sql` | Table `recommendations` (temps réel) et vue `stream_latency` (délai) |
+| Export batch | `batch/export_to_postgres.py` | Copie dans PostgreSQL les indicateurs du livrable 2, les métriques ML, les recommandations ALS et les noms des offres |
+| Tableau de bord | `dashboard/` (Dockerfile, app.py) | Onglets « Temps réel », « Indicateurs batch » et « Modèles ML » |
+
+Lancement :
+```bash
+docker compose up -d postgres
+docker exec spark-master /opt/spark/bin/spark-submit --packages org.postgresql:postgresql:42.7.3 /opt/jobs/batch/export_to_postgres.py
+docker compose up -d --build dashboard
+```
+
+Documentation détaillée et captures : [docs/restitution.md](docs/restitution.md).
 
 ## Streaming — Recommandations en temps réel
 Un job Spark Structured Streaming (`streaming/recommend_stream.py`) charge le modèle ALS au démarrage, lit les
