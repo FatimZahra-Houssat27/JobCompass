@@ -718,3 +718,13 @@ docker exec spark-master /opt/spark/bin/spark-submit /opt/jobs/batch/cold_start.
 - Les interactions sont simulées : les résultats décrivent le simulateur, pas de vrais candidats.
 
 Documentation détaillée : [docs/ml.md](docs/ml.md) — preuves : `docs/preuves/ml_*`.
+
+## Restitution : PostgreSQL et tableau de bord
+
+Les resultats batch et temps reel sont stockes dans PostgreSQL et affiches dans un tableau de bord Streamlit (http://localhost:8501). Documentation detaillee : [docs/restitution.md](docs/restitution.md).
+
+## Streaming — Recommandations en temps réel
+Un job Spark Structured Streaming (`streaming/recommend_stream.py`) charge le modèle ALS au démarrage, lit les
+nouvelles interactions dans Kafka et écrit un top 10 par candidat dans PostgreSQL toutes les 10 secondes
+(popularité récente pour les candidats inconnus, checkpoint HDFS pour la reprise sans doublon).
+Délai moyen observé : 11,5 s. Documentation complète : [docs/streaming.md](docs/streaming.md).
