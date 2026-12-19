@@ -719,6 +719,36 @@ docker exec spark-master /opt/spark/bin/spark-submit /opt/jobs/batch/cold_start.
 
 Documentation détaillée : [docs/ml.md](docs/ml.md) — preuves : `docs/preuves/ml_*`.
 
+## Streaming — Recommandations en temps réel (voie chaude)
+
+Un job Spark Structured Streaming lit les nouvelles interactions dans Kafka et écrit, toutes les 10 secondes,
+un **top 10 d'offres** pour chaque candidat concerné dans PostgreSQL.
+
+| Élément | Détail |
+|---|---|
+| Fichier | `streaming/recommend_stream.py` |
+| Chargé au démarrage | Modèle ALS + indexeurs (HDFS `/jobcompass/models`), paires déjà vues, popularité récente |
+| Candidat connu | Top 10 ALS, hors offres déjà vues |
+| Candidat inconnu | Top 10 de la popularité récente (démarrage à froid) |
+| Écriture | Table `recommendations`, une transaction par micro-batch |
+| Reprise | Checkpoint HDFS `/jobcompass/checkpoints/recommendations` + contrôle du `batch_id` (ni perte ni doublon) |
+
+Résultats des tests :
+
+| Test | Résultat |
+|---|---|
+| Délai (Kafka → base) | **11,5 s** en moyenne (10 s de déclencheur + calcul) |
+| Candidat inconnu | 10 recommandations `popularity_recent` |
+| Reprise après arrêt | 147 340 lignes, toutes uniques ; 44 micro-batchs numérotés de 1 à 44 sans trou |
+
+Lancement :
+```bash
+docker exec -d spark-master bash -c "/opt/spark/bin/spark-submit --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.1,org.postgresql:postgresql:42.7.3 /opt/jobs/streaming/recommend_stream.py > /tmp/recommend.log 2>&1"
+docker compose --profile producers up -d producer-interactions
+```
+
+Documentation détaillée et captures : [docs/streaming.md](docs/streaming.md).
+
 ## Restitution : PostgreSQL et tableau de bord
 
 Les prédictions du streaming et les résultats batch sont stockés dans une base **PostgreSQL**
@@ -739,9 +769,3 @@ docker compose up -d --build dashboard
 ```
 
 Documentation détaillée et captures : [docs/restitution.md](docs/restitution.md).
-
-## Streaming — Recommandations en temps réel
-Un job Spark Structured Streaming (`streaming/recommend_stream.py`) charge le modèle ALS au démarrage, lit les
-nouvelles interactions dans Kafka et écrit un top 10 par candidat dans PostgreSQL toutes les 10 secondes
-(popularité récente pour les candidats inconnus, checkpoint HDFS pour la reprise sans doublon).
-Délai moyen observé : 11,5 s. Documentation complète : [docs/streaming.md](docs/streaming.md).
